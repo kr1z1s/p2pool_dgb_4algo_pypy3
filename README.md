@@ -24,7 +24,7 @@ All profiles use the DigiByte parent network and require a DigiByte Core daemon 
 
 ## Requirements
 
-- Linux x86_64 (pure Python; POSIX systems).
+- Linux with `gcc`/`g++`/`make` (native DGB hash libraries are built locally from bundled sources).
 - **Python 3.10+**, with **PyPy 3.10** recommended (tested runtime: PyPy 3.10.16, Twisted 26.10.0).
 - A fully synced `digibyted` node for mainnet.
 - RPC credentials in `digibyte.conf` or passed as the final positional arguments.
@@ -42,6 +42,16 @@ pypy3 -m compileall -q p2pool
 ```
 
 The vendored `SOAPpy`, `wstools` and `nattraverso` directories are used from the source tree.
+
+## Native hashes (build on your machine)
+
+No precompiled `.so` libraries are shipped. Build `libp2pool_fast.so` and the four DGB hash libraries (`libdgb_scrypt.so`, `libdgb_qubit.so`, `libdgb_skein.so`, `libdgb_odo.so`) on your machine from the bundled C/C++ sources under `p2pool/bitcoin/dgb_hashes/src/`:
+
+```bash
+./build_native.sh
+```
+
+`scrypt` is compiled with `-O2 -fno-strict-aliasing` (strict-aliasing UB at `-O3` produces wrong hashes). Outputs are git-ignored and must be rebuilt per architecture/libc.
 
 ## Daemon configuration
 
