@@ -43,15 +43,33 @@ pypy3 -m compileall -q p2pool
 
 The vendored `SOAPpy`, `wstools` and `nattraverso` directories are used from the source tree.
 
-## Native hashes (build on your machine)
+## Native PoW libraries (build on your machine)
 
-No precompiled `.so` libraries are shipped. Build `libp2pool_fast.so` and the four DGB hash libraries (`libdgb_scrypt.so`, `libdgb_qubit.so`, `libdgb_skein.so`, `libdgb_odo.so`) on your machine from the bundled C/C++ sources under `p2pool/bitcoin/dgb_hashes/src/`:
+No precompiled `.so` libraries are shipped. All C/C++ sources for the DigiByte
+hash libraries are **bundled** under `p2pool/bitcoin/dgb_hashes/src/`; no
+external DigiByte Core source tree is required.
+
+| Network | `--net` | PoW hash | Library |
+|---|---|---|---|
+| DigiByte SHA256d | `digibyte_sha` | SHA-256d (pure Python `data.hash256`) | none |
+| DigiByte Qubit | `digibyte_qub` | Qubit | `p2pool/bitcoin/dgb_hashes/libdgb_qubit.so` |
+| DigiByte Skein | `digibyte_sk` | Skein | `p2pool/bitcoin/dgb_hashes/libdgb_skein.so` |
+| DigiByte Odocrypt | `digibyte_odo` | Odocrypt | `p2pool/bitcoin/dgb_hashes/libdgb_odo.so` |
+| DigiByte scrypt (shared helper) | — | scrypt | `p2pool/bitcoin/dgb_hashes/libdgb_scrypt.so` |
+
+Build on your machine from the repository root:
 
 ```bash
 ./build_native.sh
 ```
 
-`scrypt` is compiled with `-O2 -fno-strict-aliasing` (strict-aliasing UB at `-O3` produces wrong hashes). Outputs are git-ignored and must be rebuilt per architecture/libc.
+This compiles `p2pool/util/libp2pool_fast.so` and the four DGB libraries
+(`libdgb_scrypt.so`, `libdgb_qubit.so`, `libdgb_skein.so`, `libdgb_odo.so`).
+`scrypt` is compiled with `-O2 -fno-strict-aliasing` (strict-aliasing UB at
+`-O3` produces wrong hashes). Requirements: `gcc`, `g++`, `make`,
+`libssl-dev`. Outputs are git-ignored and must be rebuilt per
+architecture/libc. Details and manual commands:
+[`p2pool/bitcoin/dgb_hashes/README.md`](p2pool/bitcoin/dgb_hashes/README.md).
 
 ## Daemon configuration
 
